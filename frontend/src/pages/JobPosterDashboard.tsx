@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { apiGet, apiPost, apiPut, apiDelete } from '../api/client';
 import SkillTag from '../components/SkillTag';
 import SkillSelector from '../components/SkillSelector';
-import { Plus, Briefcase, Users, Trash2, Edit, CheckCircle2, Layers, X } from 'lucide-react';
+import MatchIndicator from '../components/MatchIndicator';
+import { Plus, Briefcase, Users, Trash2, Edit, CheckCircle2, Layers, X, AlertTriangle } from 'lucide-react';
 
 interface Job {
   id: string;
@@ -19,6 +20,7 @@ interface MatchingDeveloper {
   role: string;
   matched_skills: { name: string; category: string }[];
   missing_skills: { name: string; category: string }[];
+  projects: { name: string; technologies: string[] }[];
   matched_count: number;
   total_required: number;
   match_percentage: number;
@@ -44,6 +46,7 @@ export default function JobPosterDashboard() {
 
   const [managingSkillsJob, setManagingSkillsJob] = useState<Job | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
+  const [selectedDev, setSelectedDev] = useState<MatchingDeveloper | null>(null);
 
   const showNotify = (msg: string) => {
     setNotification(msg);
@@ -421,51 +424,52 @@ export default function JobPosterDashboard() {
                       </div>
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                      {matchingDevs.map((dev) => (
-                        <div key={dev.name} className="developer-row">
-                          <div className="developer-info">
-                            <div className="developer-avatar">{dev.name.charAt(0)}</div>
-                            <div>
-                              <div className="developer-name">{dev.name}</div>
-                              <div className="developer-role">{dev.role}</div>
-
-                              <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', marginTop: '0.375rem' }}>
-                                {dev.matched_skills.map((s) => (
-                                  <SkillTag key={s.name} name={s.name} variant="matched" />
-                                ))}
-                                {dev.missing_skills.slice(0, 3).map((s) => (
-                                  <SkillTag key={s.name} name={s.name} variant="missing" />
-                                ))}
-                                {dev.missing_skills.length > 3 && (
-                                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', alignSelf: 'center' }}>
-                                    +{dev.missing_skills.length - 3} missing
-                                  </span>
-                                )}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                      {matchingDevs.map((dev, idx) => {
+                        const pct = Math.round(dev.match_percentage);
+                        const matchColor = pct >= 70 ? 'var(--accent-green)' : pct >= 40 ? '#fbbf24' : 'var(--accent-red)';
+                        return (
+                          <div
+                            key={dev.name}
+                            className="developer-row"
+                            style={{ cursor: 'pointer', transition: 'all 0.15s ease' }}
+                            onClick={() => setSelectedDev(dev)}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: 0 }}>
+                              <div style={{
+                                width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
+                                background: `conic-gradient(${matchColor} ${pct * 3.6}deg, rgba(255,255,255,0.08) 0deg)`,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative',
+                              }}>
+                                <div style={{
+                                  position: 'absolute', inset: 3, borderRadius: '50%',
+                                  background: 'var(--bg-secondary)',
+                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                  fontWeight: 700, fontSize: '0.78rem', color: 'var(--text-primary)',
+                                }}>
+                                  {idx + 1}
+                                </div>
+                              </div>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.1rem' }}>{dev.name}</div>
+                                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>{dev.role}</div>
+                                <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
+                                  {dev.matched_skills.slice(0, 3).map((s) => (
+                                    <SkillTag key={s.name} name={s.name} variant="matched" />
+                                  ))}
+                                  {dev.matched_skills.length > 3 && (
+                                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', alignSelf: 'center' }}>+{dev.matched_skills.length - 3} more</span>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-
-                          <div style={{ textAlign: 'right', minWidth: '90px' }}>
-                            <div
-                              className="developer-match"
-                              style={{
-                                color:
-                                  dev.match_percentage >= 70
-                                    ? 'var(--accent-green)'
-                                    : dev.match_percentage >= 40
-                                    ? 'var(--accent-orange)'
-                                    : 'var(--accent-red)',
-                              }}
-                            >
-                              {Math.round(dev.match_percentage)}%
-                            </div>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                              {dev.matched_count}/{dev.total_required} skills
+                            <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: '0.75rem' }}>
+                              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: matchColor }}>{pct}%</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{dev.matched_count}/{dev.total_required} skills</div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -671,6 +675,116 @@ export default function JobPosterDashboard() {
               <button className="btn btn-secondary" onClick={() => setManagingSkillsJob(null)}>
                 Done
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedDev && (
+        <div className="modal-overlay" onClick={() => setSelectedDev(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '560px' }}>
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                <div style={{
+                  width: 48, height: 48, borderRadius: '50%', background: 'var(--gradient-primary)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontWeight: 800, fontSize: '1.1rem', color: '#fff', flexShrink: 0,
+                }}>
+                  {selectedDev.name.charAt(0)}
+                </div>
+                <div>
+                  <h3 className="modal-title" style={{ marginBottom: '0.1rem' }}>{selectedDev.name}</h3>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{selectedDev.role}</div>
+                </div>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => setSelectedDev(null)}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1rem 0', borderTop: '1px solid var(--border-color)', borderBottom: '1px solid var(--border-color)', marginBottom: '1.25rem' }}>
+              <MatchIndicator percentage={selectedDev.match_percentage} size={90} strokeWidth={7} />
+              <div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 800,
+                  color: selectedDev.match_percentage >= 70 ? 'var(--accent-green)' : selectedDev.match_percentage >= 40 ? '#fbbf24' : 'var(--accent-red)'
+                }}>
+                  {Math.round(selectedDev.match_percentage)}% Match
+                </div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                  {selectedDev.matched_count} of {selectedDev.total_required} required skills matched
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+                  <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}>
+                    ✓ {selectedDev.matched_skills.length} matched
+                  </span>
+                  <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', background: 'rgba(244,63,94,0.1)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.2)' }}>
+                    ✗ {selectedDev.missing_skills.length} missing
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.82rem', color: 'var(--accent-green)', marginBottom: '0.6rem' }}>
+                <CheckCircle2 size={14} /> Matched Skills ({selectedDev.matched_skills.length})
+              </div>
+              <div className="skills-container">
+                {selectedDev.matched_skills.length === 0 ? (
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>None</span>
+                ) : (
+                  selectedDev.matched_skills.map((s) => (
+                    <SkillTag key={s.name} name={s.name} variant="matched" />
+                  ))
+                )}
+              </div>
+            </div>
+
+            {selectedDev.missing_skills.length > 0 && (
+              <div style={{ marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: '0.82rem', color: 'var(--accent-red)', marginBottom: '0.6rem' }}>
+                  <AlertTriangle size={14} /> Missing Skills ({selectedDev.missing_skills.length})
+                </div>
+                <div className="skills-container">
+                  {selectedDev.missing_skills.map((s) => (
+                    <SkillTag key={s.name} name={s.name} variant="missing" />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedDev.projects && selectedDev.projects.length > 0 && (
+              <div style={{ marginBottom: '1.25rem' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: 'var(--accent-purple)', marginBottom: '0.6rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <span style={{ fontSize: '0.9rem' }}>🗂️</span> Projects ({selectedDev.projects.length})
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {selectedDev.projects.map((proj) => (
+                    <div key={proj.name} style={{
+                      background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.15)',
+                      borderRadius: 'var(--radius-md)', padding: '0.65rem 0.85rem',
+                    }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: proj.technologies.length ? '0.4rem' : 0 }}>
+                        {proj.name}
+                      </div>
+                      {proj.technologies.length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
+                          {proj.technologies.map((tech) => (
+                            <span key={tech} style={{
+                              fontSize: '0.68rem', padding: '0.12rem 0.45rem', borderRadius: 'var(--radius-full)',
+                              background: 'rgba(56,189,248,0.1)', color: '#38bdf8',
+                              border: '1px solid rgba(56,189,248,0.2)', fontWeight: 500,
+                            }}>{tech}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.75rem' }}>
+              <button className="btn btn-secondary" onClick={() => setSelectedDev(null)}>Close</button>
             </div>
           </div>
         </div>

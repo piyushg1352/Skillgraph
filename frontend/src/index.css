@@ -772,3 +772,115 @@ input:-webkit-autofill:active {
   .grid-stats { grid-template-columns: repeat(2, 1fr); }
   .hero-title { font-size: 2.25rem; }
 }
+
+.skill-selector {
+  position: relative;
+  width: 100%;
+}
+
+.skill-selector-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.skill-selector-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.skill-selector-input {
+  padding-left: 2.3rem !important;
+  padding-right: 2.2rem !important;
+}
+
+.skill-selector-clear-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0.2rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.skill-selector-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+.skill-selector-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #111827;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: var(--radius-lg);
+  max-height: 220px;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 20px rgba(99, 102, 241, 0.15);
+  z-index: 500;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.skill-selector-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.skill-selector-option:hover {
+  background: rgba(99, 102, 241, 0.16);
+}
+
+.skill-selector-option-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill-selector-option-category {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.skill-selector-custom-option {
+  border-top: 1px solid var(--border-color);
+  margin-top: 0.25rem;
+  padding-top: 0.65rem;
+}
+
+.skill-selector-custom-option:hover {
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.skill-selector-empty {
+  padding: 0.85rem;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+

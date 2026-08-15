@@ -195,15 +195,34 @@ def get_matching_developers(job_id: str):
                     {name: s.name, category: s.category}] AS missing_skills
 
             WHERE total > 0 AND matched_count > 0
+
+            OPTIONAL MATCH (p)-[:WORKED_ON]->(proj_node:Project)-[:USES]->(tech_node:Technology)
+            WITH p, all_required, total, matched_skills, matched_count, missing_skills,
+                 collect(DISTINCT {proj: proj_node.name, tech: tech_node.name}) AS pt_pairs
+
             RETURN p.name AS name, p.role AS role,
                    matched_skills, missing_skills,
+                   [pair IN pt_pairs WHERE pair.proj IS NOT NULL | pair] AS project_tech_pairs,
                    matched_count, total AS total_required,
                    toFloat(matched_count) / total * 100 AS match_percentage
             ORDER BY match_percentage DESC
             """,
             job_id=job_id,
         )
-        developers = [dict(record) for record in result]
+        developers = []
+        for record in result:
+            d = dict(record)
+            pairs = d.pop("project_tech_pairs", []) or []
+            projects_map: dict = {}
+            for pair in pairs:
+                pname = pair.get("proj")
+                tech = pair.get("tech")
+                if pname and pname not in projects_map:
+                    projects_map[pname] = []
+                if pname and tech:
+                    projects_map[pname].append(tech)
+            d["projects"] = [{"name": k, "technologies": v} for k, v in projects_map.items()]
+            developers.append(d)
         return {"developers": developers, "total": len(developers)}
 
 

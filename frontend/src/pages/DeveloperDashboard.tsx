@@ -283,7 +283,7 @@ export default function DeveloperDashboard() {
         </div>
 
         {addingSkill && (
-          <div className="card-glass" style={{ marginBottom: '1.25rem' }}>
+          <div className="card-glass has-dropdown" style={{ marginBottom: '1.25rem', position: 'relative', zIndex: 100 }}>
             <label className="form-label">Search skills or type custom skill</label>
             <SkillSelector
               onSelect={handleAddSkill}

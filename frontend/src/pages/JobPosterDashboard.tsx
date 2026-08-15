@@ -532,7 +532,7 @@ export default function JobPosterDashboard() {
                 />
               </div>
 
-              <div className="form-group">
+              <div className="form-group has-dropdown" style={{ position: 'relative', zIndex: 60 }}>
                 <label className="form-label">Add Required Skills</label>
                 <SkillSelector
                   onSelect={(skill) => {
@@ -646,7 +646,7 @@ export default function JobPosterDashboard() {
               </button>
             </div>
 
-            <div style={{ marginBottom: '1.5rem' }}>
+            <div className="has-dropdown" style={{ marginBottom: '1.5rem', position: 'relative', zIndex: 60 }}>
               <label className="form-label">Add a skill to this job:</label>
               <SkillSelector
                 onSelect={(skill) => handleAddSkillToJob(managingSkillsJob.id, skill)}
